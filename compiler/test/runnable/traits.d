@@ -1417,6 +1417,29 @@ static assert(
     ["value", "_value", "__value", "___value", "____value"]);
 
 /********************************************************/
+// https://github.com/dlang/dmd/issues/20071
+
+interface I20071() {}
+struct Bad20071() { int f() {} }
+auto info20071()() { return typeid(I20071!()); }
+
+void probe20071()()
+{
+    I20071!() i;
+    // The nested check shares the interface instance with the failing outer check.
+    static assert(__traits(compiles, info20071()));
+    Bad20071!() b;
+}
+
+void test20071()
+{
+    // Only the outer check fails because Bad20071.f has no return statement.
+    static assert(!__traits(compiles, probe20071()));
+    // The cached info20071!() still needs the interface metadata at link time.
+    assert(info20071() !is null);
+}
+
+/********************************************************/
 
 int main()
 {
@@ -1455,6 +1478,7 @@ int main()
     test_isOverrideFunction();
     test12237();
     test15094();
+    test20071();
 
     printf("Success\n");
     return 0;

@@ -1478,6 +1478,14 @@ void templateInstanceSemantic3(TemplateInstance tempinst, Scope* sc, Scope* sc2)
         }
 
         tempinst.deferred = null;
+
+        // Recursive lookups during a retry must find the new instance.
+        if (tempinst.gagged)
+        {
+            foreach (ti; deferred)
+                if (ti.gagged && ti.errors && ti.inst)
+                    ti.tempdecl.isTemplateDeclaration().removeInstance(ti);
+        }
     }
     else if (tempinst.tinst)
     {
