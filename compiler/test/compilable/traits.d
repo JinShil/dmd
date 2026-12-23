@@ -326,3 +326,35 @@ static assert (__traits(getCppNamespaces, GNTT.foo) == Seq!(`inst`,/*`decl`,*/ `
 int[1] arr;
 // test that index assignment parses as an expression, not a type
 enum _ = __traits(compiles, arr[0] = 0);
+
+// https://github.com/dlang/dmd/issues/20071
+
+struct Inner20071() { int get() {} }
+mixin template Fields20071() { Inner20071!() field; }
+struct Outer20071(int i) { mixin Fields20071; }
+
+struct Valid20071()
+{
+    auto opDispatch(string name)() { static assert(false); }
+    void test() { this.fallback20071(); }
+}
+
+void fallback20071(T)(T) {}
+
+void useBoth20071()()
+{
+    Outer20071!1 a;
+    Outer20071!2 b;
+    Valid20071!() v;
+    // Calling a.field.get() forces DMD to check the body earlier to infer the function’s attributes.
+    a.field.get();
+}
+
+void useSecond20071()() { Outer20071!2 b; }
+
+// The first check instantiates both wrappers and fails because get() has no return statement.
+static assert(!__traits(compiles, useBoth20071()));
+// Outer20071!2 must also fail because both wrappers share the invalid Inner20071!().
+static assert(!__traits(compiles, useSecond20071()));
+// The failed opDispatch must leave Valid20071 usable when UFCS succeeds.
+static assert(__traits(compiles, Valid20071!()));

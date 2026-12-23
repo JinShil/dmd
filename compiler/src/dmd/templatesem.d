@@ -1452,10 +1452,29 @@ void templateInstanceSemantic3(TemplateInstance tempinst, Scope* sc, Scope* sc2)
 
         global.errorSink.useDeprecated = saveUseDeprecated;
 
+        // Several cached instances can share a deferred dependency.
+        void markFailedParents(TemplateInstance ti)
+        {
+            for (auto use = ti; use; use = use.tnext)
+            {
+                auto parent = use.tinst;
+                if (parent && parent !is tempinst && !parent.errors)
+                {
+                    parent.errors = true;
+                    markFailedParents(parent);
+                }
+            }
+        }
+
         for (size_t i = 0; i < deferred.length; i++)
         {
             //printf("+ run deferred semantic3 on %s\n", deferred[i].toChars());
-            deferred[i].semantic3(null);
+            auto ti = deferred[i];
+            ti.semantic3(null);
+
+            // Ignore failed attempts already rolled back by templateInstanceSemantic.
+            if (tempinst.gagged && ti.errors && ti.inst)
+                markFailedParents(ti);
         }
 
         tempinst.deferred = null;
