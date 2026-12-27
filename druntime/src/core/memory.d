@@ -535,6 +535,13 @@ extern(C):
     else
         pragma(mangle, "gc_malloc") static void* malloc(size_t sz, uint ba = 0, const scope TypeInfo ti = null) pure nothrow;
 
+    // core.internal.profile_gc already measures these allocations at the new expression.
+    version (D_ProfileGC)
+        pragma(mangle, "gc_malloc")
+        package static void* mallocNoTrace(size_t sz, uint ba = 0, const scope TypeInfo ti = null) pure nothrow;
+    else
+        package alias mallocNoTrace = malloc;
+
     /**
      * Requests an aligned block of managed memory from the garbage collector.
      * This memory may be deleted at will with a call to $(LREF free), or it may be

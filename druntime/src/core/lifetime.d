@@ -2676,9 +2676,9 @@ if (is(T == class))
             | (!hasIndirections!T ? BlkAttr.NO_SCAN : 0);
 
         version(D_TypeInfo)
-            p = GC.malloc(init.length, attr, typeid(T));
+            p = GC.mallocNoTrace(init.length, attr, typeid(T));
         else
-            p = GC.malloc(init.length, attr, null);
+            p = GC.mallocNoTrace(init.length, attr, null);
         debug(PRINTF) printf(" p = %p\n", p);
     }
 
@@ -2735,9 +2735,9 @@ T* _d_newitemT(T)() @trusted
                | GC.convertAlignmentToBlkAttr(T.alignof);
 
     version(D_TypeInfo)
-        auto p = GC.malloc(itemSize, flags, typeid(T));
+        auto p = GC.mallocNoTrace(itemSize, flags, typeid(T));
     else
-        auto p = GC.malloc(itemSize, flags, null);
+        auto p = GC.mallocNoTrace(itemSize, flags, null);
 
     emplaceInitializer(*(cast(T*) p));
 

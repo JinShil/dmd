@@ -89,15 +89,6 @@ Tret _d_arraycatnTX(Tret, Tarr...)(scope auto ref Tarr froms,
 /// Profiling wrapper around $(REF _d_newitemT, core,lifetime).
 T* _d_newitemT(T)(string file = __FILE__, int line = __LINE__, string funcname = __FUNCTION__) @trusted
 {
-    static if (is(T == struct))
-    {
-        // Prime the TypeInfo name so it does not affect the allocated byte count.
-        // See https://github.com/dlang/dmd/issues/20832
-        static string typeName(TypeInfo_Struct ti) nothrow @trusted => ti.name;
-        auto tnPure = cast(string function(TypeInfo_Struct ti) nothrow pure @trusted)&typeName;
-        cast(void)tnPure(typeid(T));
-    }
-
     const currentlyAllocated = gcAllocatedInCurrentThreadPure;
     scope(exit)
         accumulatePure(file, line, funcname, T.stringof, currentlyAllocated);
